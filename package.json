@@ -1,0 +1,27 @@
+{
+  "name": "doorbell",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A front desk for a small business website that people and their AI agents can use. Nothing is booked until the owner approves.",
+  "license": "Apache-2.0",
+  "author": "Bytes2Pro",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node scripts/build.mjs && node --test packages/gate/test/*.test.ts test/*.test.ts",
+    "e2e": "node scripts/e2e.mjs",
+    "conformance": "node scripts/conformance.mjs",
+    "screenshots": "node scripts/e2e.mjs --screenshots"
+  },
+  "devDependencies": {
+    "@fontsource-variable/piazzolla": "6.0.2",
+    "@types/node": "^24.19.5",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

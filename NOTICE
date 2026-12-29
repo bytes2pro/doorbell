@@ -1,0 +1,14 @@
+Doorbell
+Copyright 2026 Bytes2Pro
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software from other projects:
+
+- site/runtime/: the browser agent runtime from cognizant-ai-labs/agentic-web
+  (skills/agentify-website/runtime, commit c108374), itself a changed copy of
+  cognizant-ai-lab/nsdeploy. Apache-2.0, see site/runtime/LICENSE.txt. Unchanged.
+- tools/agentify/: build_network.mjs and action-bridge.html from the same
+  repository and commit. Apache-2.0. Unchanged.
+- Piazzolla typeface by the Piazzolla Project Authors (Huerta Tipografica),
+  SIL Open Font License 1.1, see site/fonts/OFL.txt after a build.
