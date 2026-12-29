@@ -30,7 +30,7 @@ No key is needed. A **scripted demo model** plays the language model, and the pa
 3. Press **Try to break the rules**. The desk refuses and says which rule stops it.
 4. Tick **Play a fooled model** and try again. The model now obeys the attacker, and the
    site still gives no names, no whole day and no booking.
-5. Open **Exactly what the model was sent** and search for a name from the diary.
+5. Open **Exactly what the model was sent** and search for another client's name.
 
 To use a real model, open **Use your own key**. Otari, OpenAI, OpenRouter, Anthropic,
 Google Gemini and a local OpenAI-compatible server are offered.
