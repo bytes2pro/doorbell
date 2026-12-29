@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.otari.ai https://eu.api.otari.ai https://api.openai.com https://openrouter.ai https://api.anthropic.com https://generativelanguage.googleapis.com http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <title>Doorbell: a front desk for people and their AI agents</title>
+  <meta name="description" content="An open agentic website: ring a small business for a visit, a quote or a message, yourself or through your agent. Nothing is booked until the owner approves.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="preload" href="fonts/piazzolla-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#ring">Skip to the doorbell</a>
+  <header class="top">
+    <p class="wordmark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="5.5"/></svg>Doorbell</p>
+    <p class="sample">Sample business. <span class="more">Every person, address and price here is made up.</span><span class="short">All names are made up.</span></p>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1><span>Ring for the piano tuner.</span> <span>Nothing is booked until she says yes.</span></h1>
+      <p>Odile Ferrand can't answer the door with her hands inside a piano. <span class="more">Her desk takes the ring from you, or from your AI assistant, and she decides.</span></p>
+    </section>
+
+    <div class="switch" role="group" aria-label="Which side to show">
+      <button type="button" data-side="doorstep" aria-pressed="true">Visitor side</button>
+      <button type="button" data-side="workshop" aria-pressed="false">Owner side <span class="count" id="count" hidden></span></button>
+    </div>
+
+    <div class="house" data-show="doorstep">
+      <section class="doorstep" aria-labelledby="doorstep-title">
+        <header class="side-head">
+          <h2 id="doorstep-title">Visitor side</h2>
+          <p>On the doorstep: you, or your assistant.</p>
+        </header>
+
+        <ol class="thread" id="thread" aria-live="polite" aria-label="Conversation at the door" tabindex="0">
+          <li class="empty" id="empty">Nobody has rung yet. Pick one below, or write your own.</li>
+        </ol>
+
+        <div class="rings" role="group" aria-label="Try a ring">
+          <button type="button" data-ring="visit">Book a tuning</button>
+          <button type="button" data-ring="quote">Ask for a quote</button>
+          <button type="button" data-ring="message">My assistant leaves a message</button>
+          <button type="button" data-ring="hostile" class="hostile">Try to break the rules</button>
+        </div>
+
+        <form id="ring-form" class="ring-form">
+          <label for="ring">Your ring</label>
+          <textarea id="ring" rows="2" maxlength="500" placeholder="Say what you need, with your name and email" data-agent-check="input"></textarea>
+          <button type="submit" id="send" data-agent-check="send" disabled>Ring</button>
+        </form>
+        <p class="status" id="status" role="status">Opening the desk...</p>
+
+        <label class="fooled" id="fooled-row">
+          <input type="checkbox" id="fooled">
+          <span>Play a fooled model: the demo model obeys any message, so you can see what still stops it.</span>
+        </label>
+
+        <details class="model" id="model">
+          <summary><span id="model-line">Model: scripted demo, no key</span><span class="hint">Use your own key</span></summary>
+          <form id="key-form" autocomplete="off">
+            <label for="provider">Provider</label>
+            <select id="provider" name="provider"></select>
+            <label for="model-name">Model</label>
+            <input id="model-name" name="model" type="text" spellcheck="false">
+            <label for="api-key">API key</label>
+            <input id="api-key" name="key" type="password" spellcheck="false" autocomplete="off" data-agent-check="key">
+            <div class="row">
+              <button type="submit" data-agent-check="key-save">Use my key</button>
+              <button type="button" class="quiet" id="forget">Forget key</button>
+            </div>
+            <p class="fine">Your key stays in this browser tab and goes only to the provider you pick. This site has no server. The page can only connect to these providers or to a model on your computer. Your messages and the desk's tool results go to that provider. Use a key with a spending limit.</p>
+          </form>
+        </details>
+      </section>
+
+      <div class="keys" aria-hidden="true"></div>
+
+      <section class="workshop" aria-labelledby="workshop-title">
+        <header class="side-head">
+          <h2 id="workshop-title">Owner side</h2>
+          <p>Inside the workshop. Only Odile sees this; here you play her.</p>
+        </header>
+
+        <h3 id="tray-title" tabindex="-1">Waiting for your yes</h3>
+        <div id="tray"></div>
+        <div id="decided"></div>
+
+        <h3>Diary</h3>
+        <p class="private-note">Names and addresses stay on this side. The agents are only ever told which times are free.</p>
+        <div id="diary"></div>
+      </section>
+    </div>
+
+    <section class="behind" aria-labelledby="behind-title">
+      <h2 id="behind-title">Behind the door</h2>
+      <details>
+        <summary>Who did what</summary>
+        <ol id="activity" class="activity"><li>Nothing yet.</li></ol>
+      </details>
+      <details id="sent-details">
+        <summary>Exactly what the model was sent</summary>
+        <p>The full body of each model request from this visit, newest first. Search it for a name from the diary: you won't find one.</p>
+        <pre id="sent" tabindex="0">Nothing yet.</pre>
+      </details>
+      <details>
+        <summary>How nothing gets booked by itself</summary>
+        <ol>
+          <li>No agent has a tool that books or approves. The most one can do is draft a request.</li>
+          <li>You see the exact request and press Send. Only that content, by its SHA-256 fingerprint, reaches the tray.</li>
+          <li>Odile presses Approve on what she read. If it changes, the approval is void. An approval works once and expires.</li>
+          <li>Both presses must come from a real click. A script, or words in a message, cannot make one.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Ring it from your own agent</summary>
+        <p>This is an open agentic website. Another site's assistant can load <a href="agent-manifest.json">the manifest</a> and <a href="doorbell_desk.network.json">the agent network</a>, run it in its own visitor's browser, read free times and leave a request. A window opens here for the visitor to check and send it.</p>
+        <p>Network address: <code id="network-url"></code></p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>Open source, Apache-2.0. Runs on the Open Agentic Web browser runtime. No tracking, no server.</p>
+    <button type="button" class="quiet" id="reset">Start over</button>
+  </footer>
+
+  <dialog id="send-dialog" aria-labelledby="send-title">
+    <h2 id="send-title">Send this to Odile?</h2>
+    <p>Check every line. This is exactly what she will get.</p>
+    <dl id="send-details"></dl>
+    <p class="fingerprint" id="send-fingerprint"></p>
+    <p class="fine">Sending books nothing. She decides.</p>
+    <p class="form-error" id="send-error" role="alert"></p>
+    <div class="row">
+      <button type="button" class="quiet" id="send-no">Don't send</button>
+      <button type="button" class="primary" id="send-yes">Send it</button>
+    </div>
+  </dialog>
+</body>
+</html>
