@@ -13,10 +13,10 @@ https://cognizant-agenticweb.devpost.com/rules and `/updates`.
 | --- | --- | --- |
 | Public agent network JSON, manifest, browser runtime, chat interface | done | |
 | Spec MVP profile 0.2 or 0.3 | done | 0.3 |
-| `check_site.mjs` passes | done locally | **needs owner:** rerun on the https address |
+| `check_site.mjs` passes | done | passed on the https address, 30 December 2026 |
 | Real model accepts the page's requests (`P2`) | needs owner | set `CONFORMANCE_OTARI_API_KEY`, rerun |
-| CORS on public agent files | done | **needs owner:** confirm headers after deploy |
-| Public website URL | needs owner | deploy `dist/` |
+| CORS on public agent files | done | headers confirmed after deploy |
+| Public website URL | done | https://doorbell-front-desk.vercel.app |
 | Visitor brings own key, never sent to our server | done | no server; e2e checks where the key goes |
 | No-key demo mode runs the network instructions | done | **needs owner:** check the FAQ wording allows a scripted model |
 | Human approval step | done | two, both in code |
@@ -26,7 +26,7 @@ https://cognizant-agenticweb.devpost.com/rules and `/updates`.
 | Screenshots | done | `screenshots/` |
 | Video under 2 minutes, you explaining, on YouTube | needs owner | VIDEO.md |
 | Devpost form | needs owner | |
-| Code repository link | needs owner | create a public repo and push |
+| Code repository link | done | https://github.com/bytes2pro/doorbell |
 
 ## Rules
 

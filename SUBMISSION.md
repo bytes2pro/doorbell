@@ -72,7 +72,7 @@ and never had the tool.
 
 **Conformance (Stage 1).** The organisers' `check_site.mjs` passes, including the page check
 that asks before the irreversible action and keeps the visitor's key at the model router.
-[OWNER: confirm again on the published address.]
+Confirmed on the published address on 30 December 2026.
 
 **Technical implementation and use of the spec.** A three-agent network, site actions with
 effects, an action bridge for peer sites, private data denied by default, consent before peer
@@ -95,6 +95,6 @@ byok, mcp, static-site, vercel, otari
 
 ## Links
 
-- Site: [OWNER: https address]
-- Code: [OWNER: repository address]
+- Site: https://doorbell-front-desk.vercel.app
+- Code: https://github.com/bytes2pro/doorbell
 - Video: [OWNER: YouTube address]

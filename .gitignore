@@ -4,3 +4,5 @@ dist-neighbour/
 .DS_Store
 *.log
 test-results/
+.vercel
+.env*

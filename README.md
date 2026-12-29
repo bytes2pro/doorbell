@@ -13,6 +13,8 @@ The sample business is Ferrand Piano Workshop. Every person, address and price i
 
 ![The visitor side and the owner side](screenshots/1-two-sides.png)
 
+**Live:** https://doorbell-front-desk.vercel.app
+
 ## Try it in 60 seconds
 
 ```shell
