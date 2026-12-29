@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mira's assistant (sample second site)</title>
+    <style>
+      body { margin: 0; padding: 1.5rem; font: 16px/1.5 system-ui, sans-serif; background: #eef3f1; color: #14221f; }
+      main { max-width: 46rem; margin: 0 auto; }
+      #agent-app { min-height: 34rem; --ns-primary: #1f5a54; --ns-accent: #1f5a54; }
+    </style>
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Mira's assistant</h1>
+      <p>A sample second website, standing in for a visitor's own agent. Try: "Ask the piano workshop for a tuning on Thursday morning." It loads the desk's published network from http://127.0.0.1:4173 after you allow it.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </main>
+  </body>
+</html>

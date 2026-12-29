@@ -1,0 +1,47 @@
+{
+  "brand": "Mira's assistant",
+  "networks": [
+    {
+      "name": "neighbour",
+      "front_man": "assistant",
+      "hocon": "./neighbour.network.json",
+      "description": "A personal assistant that can ring the Ferrand Piano Workshop desk.",
+      "sample_queries": ["Ask the piano workshop for a tuning on Thursday morning."]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://doorbell-demo",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": ["http://127.0.0.1:4173"],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the Ferrand Piano Workshop desk after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "neighbour",
+    "front_man": "assistant",
+    "available": false,
+    "reason": "Static bundle."
+  },
+  "theme": { "primary": "#1f5a54" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      { "network": "neighbour", "front_man": "assistant", "aliases": ["neighbour", "assistant"], "url": "neighbour" }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}
