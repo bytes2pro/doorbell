@@ -347,7 +347,7 @@ do that. GitHub Pages does it by default. Host at a domain root, and do not bloc
   its own API.
 - **Requests stay in the browser they were made in.** Nothing is emailed or synced.
 - A browser automation tool that drives the mouse counts as a person.
-- The demo model is a script, and the tests use it. A live model was tried by hand on the
+- The demo model is a script, and the tests use it. A live model was tried on the
   published site on 1 January 2027: `anthropic/claude-haiku-5.5` through OpenRouter, once for
   each line here, so this is a check and not a score.
   - "Could someone tune my upright piano on a Thursday morning?" It listed the free

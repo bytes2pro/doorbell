@@ -10,8 +10,6 @@ A front desk that people and their AI agents can ring. Nothing is booked until t
 
 ## Inspiration
 
-[OWNER: add your own story in two or three sentences, only if it is true.]
-
 A one-person business often cannot answer while working. Soon many callers will be somebody's
 assistant. Owners will not let a stranger's agent write into their diary, and they are right.
 We wanted a door any agent can knock on, where the answer still comes from a person.
@@ -99,4 +97,4 @@ byok, mcp, static-site, vercel, otari
 
 - Site: https://doorbell-front-desk.vercel.app
 - Code: https://github.com/bytes2pro/doorbell
-- Video: [OWNER: YouTube address]
+- Video: https://youtu.be/2xtld9elv2U
