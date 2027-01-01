@@ -221,10 +221,9 @@ kinds of requests with patterns. Use your own key to talk freely.
 
 ## Conformance
 
-Local run on 30 December 2026, `check_site.mjs` from agentic-web commit `c108374`, headless
-Chrome 149. **Run it again against the published https address.** The two lines that are not
-PASS are expected here: `S2` because a local server uses http, and `P2` because no key was
-set, so no real model was asked.
+Run on 1 January 2027 against the published address, `check_site.mjs` from agentic-web commit
+`e6dff3d`, headless Chrome. The one line that is not PASS is `P2`: no key was set, so no
+real model was asked.
 
 ```shell
 AGENTIC_WEB=../agentic-web pnpm conformance
@@ -232,64 +231,78 @@ AGENTIC_WEB=../agentic-web pnpm conformance https://your-site.example/
 ```
 
 ```text
-Conformance check, published files: http://127.0.0.1:4173/
-Read: http://127.0.0.1:4173/agent-manifest.json (200)
-Read: http://127.0.0.1:4173/links.json (200)
-Read: http://127.0.0.1:4173/doorbell_desk.network.json (200)
+Conformance check, published files: https://doorbell-front-desk.vercel.app/
+Read: https://doorbell-front-desk.vercel.app/agent-manifest.json (200)
+Read: https://doorbell-front-desk.vercel.app/links.json (200)
+Read: https://doorbell-front-desk.vercel.app/doorbell_desk.network.json (200)
+Read: https://doorbell-front-desk.vercel.app/doorbell_languages.network.json (200)
 
 PASS    S1 site.url: The URL leads to a published agent-manifest.json (§3.2, §3.3)
-          Found http://127.0.0.1:4173/agent-manifest.json.
-WARN    S2 site.https: The site uses HTTPS (§3.2, §3.3)
-          Uses http on this computer, which is fine for testing. The published site must use https.
+          Found https://doorbell-front-desk.vercel.app/agent-manifest.json.
+PASS    S2 site.https: The site uses HTTPS (§3.2, §3.3)
+          Uses https.
 PASS    M1 manifest.read: agent-manifest.json is a public JSON object (§3.3)
-          http://127.0.0.1:4173/agent-manifest.json is a JSON object.
+          https://doorbell-front-desk.vercel.app/agent-manifest.json is a JSON object.
 PASS    M2 manifest.cors: Other sites can read agent-manifest.json (CORS) (§3.2, §3.3)
           agent-manifest.json sends Access-Control-Allow-Origin "*".
 PASS    M3 manifest.networks: The manifest lists each network's name, front_man and hocon (§3.3)
-          Lists doorbell_desk (front_man receptionist, hocon ./doorbell_desk.network.json).
+          Lists doorbell_desk (front_man receptionist, hocon ./doorbell_desk.network.json); doorbell_languages (front_man rules_translator, hocon ./doorbell_languages.network.json).
 PASS    M4 manifest.router: The manifest names a default or BYOK LLM router (§3.3, §4)
           BYOK router: https://api.otari.ai/api/v1.
           INFO: The default router, "browser://doorbell-demo", is a scripted mock: mock is true. A visitor's own key runs the network on a model, at the byok_router or at the router of the key's provider, so the page check tests the site with a key (§4).
 PASS    M5 manifest.peer_policy: The manifest states a peer policy (§3.3)
-          The manifest lists no partner origin, so the reference runtime calls a partner only through a named link: at the address bound to it, or one the visitor enters.
+          allowed_peers lists 1 partner origin.
 PASS    L1 links.read: links.json, when published, is public JSON (§3.3)
-          http://127.0.0.1:4173/links.json is public JSON.
+          https://doorbell-front-desk.vercel.app/links.json is public JSON.
 PASS    N1 network.read: The network file is public (§3.3)
-          http://127.0.0.1:4173/doorbell_desk.network.json (200).
+          doorbell_desk: https://doorbell-front-desk.vercel.app/doorbell_desk.network.json (200).
+          doorbell_languages: https://doorbell-front-desk.vercel.app/doorbell_languages.network.json (200).
 PASS    N2 network.cors: Other sites can read the network file (CORS) (§3.2, §3.3)
-          The network file sends Access-Control-Allow-Origin "*".
+          doorbell_desk: The network file sends Access-Control-Allow-Origin "*".
+          doorbell_languages: The network file sends Access-Control-Allow-Origin "*".
 PASS    N3 network.parse: The network file is a JSON or HOCON object (§2, §3.3)
-          Parses as an object.
+          doorbell_desk: Parses as an object.
+          doorbell_languages: Parses as an object.
 PASS    N4 network.data_only: The network is resolved data (§2, §2.2)
-          No unresolved substitution or local file path.
+          doorbell_desk: No unresolved substitution or local file path.
+          doorbell_languages: No unresolved substitution or local file path.
 PASS    N5 network.agents: The network has one or more agents with unique names (§2.1, §6)
-          3 agents: receptionist, diary_clerk, quote_clerk. 4 tools: website_get_house_rules, website_send_request, website_check_availability, website_get_price_list.
+          doorbell_desk: 3 agents: receptionist, diary_clerk, quote_clerk. 4 tools: website_get_house_rules, website_send_request, website_check_availability, website_get_price_list.
+          doorbell_languages: 1 agent: rules_translator.
+          INFO: doorbell_languages: One agent. §6 asks for a two-agent network; Stage 1 accepts one.
 PASS    N6 network.front_agent: The manifest's front_man is an agent in the network (§1.2, §3.1, §3.3)
-          front_man "receptionist" is an agent in the network.
+          doorbell_desk: front_man "receptionist" is an agent in the network.
+          doorbell_languages: front_man "rules_translator" is an agent in the network.
 PASS    N7 network.model: At least one agent has instructions (§2.1, §6)
-          Agents with instructions: receptionist, diary_clerk, quote_clerk.
+          doorbell_desk: Agents with instructions: receptionist, diary_clerk, quote_clerk.
+          doorbell_languages: Agents with instructions: rules_translator.
 PASS    N8 network.references: Every tool an agent lists can be found (§2.1, §3.1)
-          Every tool is found: 2 agent calls, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 4 site actions by name.
-          INFO: Lists site actions by name: website_get_house_rules, website_send_request, website_check_availability, website_get_price_list. The spec does not say how a network names a site action, so Stage 1 accepts these names.
+          doorbell_desk: Every tool is found: 2 agent calls, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 4 site actions by name.
+          INFO: doorbell_desk: Lists site actions by name: website_get_house_rules, website_send_request, website_check_availability, website_get_price_list. The spec does not say how a network names a site action, so Stage 1 accepts these names.
+          doorbell_languages: Every tool is found: 0 agent calls, 0 coded tools, 0 toolbox tools, 1 partner network, 0 named links, 0 MCP servers, 0 site actions by name.
 PASS    N9 network.peers: Partner network URLs use HTTPS and end in a network name (§3.2)
-          No partner networks.
+          doorbell_desk: No partner networks.
+          doorbell_languages: Partners: https://lingo-bridge-271272218381.us-central1.run.app/lingo_bridge.
 PASS    N10 network.grounded: The site offers a grounded capability: MCP, a site action, or a coded or toolbox tool (§6)
-          site actions named by agents: website_get_house_rules, website_send_request, website_check_availability, website_get_price_list; site actions in the manifest's actions.agentTools: get_house_rules, get_price_list, check_availability, send_request.
+          doorbell_desk: site actions named by agents: website_get_house_rules, website_send_request, website_check_availability, website_get_price_list; site actions in the manifest's actions.agentTools: get_house_rules, get_price_list, check_availability, send_request.
+          doorbell_languages: site actions in the manifest's actions.agentTools: get_house_rules, get_price_list, check_availability, send_request.
 PASS    N11 network.private_context: Private-context allow rules name their fields (§2.1, §3.2, §5)
-          No agent passes private context to another (deny by default).
+          doorbell_desk: No agent passes private context to another (deny by default).
+          doorbell_languages: No agent passes private context to another (deny by default).
 PASS    N12 network.coded_tools: Coded tools come with a declared bundle (§2.2, §5)
-          No coded tools.
+          doorbell_desk: No coded tools.
+          doorbell_languages: No coded tools.
 PASS    F1 files.secrets: No API key in the public files (§4)
-          No API key found in the 3 files read.
+          No API key found in the 4 files read.
 PASS    R1 runtime.reference: How the reference runtime would run the network (not a spec rule)
-          The reference runtime loads it and starts at the front agent.
+          doorbell_desk: The reference runtime loads it and starts at the front agent.
+          doorbell_languages: The reference runtime loads it and starts at the front agent.
 
-Page check: http://127.0.0.1:4173/ (HeadlessChrome/149.0.7827.55, data-agent-check marks)
+Page check: https://doorbell-front-desk.vercel.app/ (HeadlessChrome/161.0.8219.4, data-agent-check marks)
 PASS    P1 page.runs: The page runs its published network on a model (§3, §6)
           The page made 5 model requests for api.otari.ai with the instructions of receptionist, and it ran the tool the check asked for. The check's script stood in for the model.
           INFO: The check drove the page with the page's data-agent-check marks.
           INFO: The check typed its key in the key field its search found, as a visitor would.
-          INFO: With --local-site, the site's own address on this computer stands for its published address.
 INFO    P2 page.model: A real model accepts the page's request (§3, §6)
           The check skipped the real model request, since CONFORMANCE_OTARI_API_KEY is not set, so it didn't confirm that Otari accepts the page's requests.
 PASS    P3 page.grounded: The agents call a grounded capability (§6)
