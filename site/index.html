@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.otari.ai https://eu.api.otari.ai https://api.openai.com https://openrouter.ai https://api.anthropic.com https://generativelanguage.googleapis.com http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://lingo-bridge-271272218381.us-central1.run.app https://api.otari.ai https://eu.api.otari.ai https://api.openai.com https://openrouter.ai https://api.anthropic.com https://generativelanguage.googleapis.com http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'self'; object-src 'none'">
   <title>Doorbell: a front desk for people and their AI agents</title>
   <meta name="description" content="An open agentic website: ring a small business for a visit, a quote or a message, yourself or through your agent. Nothing is booked until the owner approves.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -76,6 +76,22 @@
             <p class="fine">Your key stays in this browser tab and goes only to the provider you pick. This site has no server. The page can only connect to these providers or to a model on your computer. Your messages and the desk's tool results go to that provider. Use a key with a spending limit.</p>
           </form>
         </details>
+
+        <details class="languages" id="languages">
+          <summary><span>House rules in another language</span><span class="hint">Asks another site</span></summary>
+          <ul id="rules"></ul>
+          <label for="language">Language</label>
+          <div class="row">
+            <select id="language"></select>
+            <button type="button" id="translate" disabled>Ask Lingo Bridge</button>
+          </div>
+          <p class="fine">Lingo Bridge is a different website. Nothing is fetched from it or sent to it until you say yes.</p>
+          <p class="status" id="lingo-status" role="status"></p>
+          <figure id="lingo-answer" hidden>
+            <figcaption>Lingo Bridge's words, not the workshop's. The English rules are the ones that count.</figcaption>
+            <blockquote id="lingo-text"></blockquote>
+          </figure>
+        </details>
       </section>
 
       <div class="keys" aria-hidden="true"></div>
@@ -120,6 +136,7 @@
         <summary>Ring it from your own agent</summary>
         <p>This is an open agentic website. Another site's assistant can load <a href="agent-manifest.json">the manifest</a> and <a href="doorbell_desk.network.json">the agent network</a>, run it in its own visitor's browser, read free times and leave a request. A window opens here for the visitor to check and send it.</p>
         <p>Network address: <code id="network-url"></code></p>
+        <p>The desk also has one partner of its own. <a href="doorbell_languages.network.json">A second, small network</a> asks Lingo Bridge to translate the public house rules, and only after you say yes.</p>
       </details>
     </section>
   </main>
@@ -128,6 +145,18 @@
     <p>Open source, Apache-2.0. Runs on the Open Agentic Web browser runtime. No tracking, no server.</p>
     <button type="button" class="quiet" id="reset">Start over</button>
   </footer>
+
+  <dialog id="lingo-dialog" aria-labelledby="lingo-title">
+    <h2 id="lingo-title">Send this to Lingo Bridge?</h2>
+    <p>To <strong>Lingo Bridge</strong> at <code>lingo-bridge-271272218381.us-central1.run.app</code>. This is all of it:</p>
+    <pre id="lingo-sent"></pre>
+    <p class="fine">Not sent: your name, your email, your conversation, the diary or your key. Lingo Bridge's published agents are fetched from their site, so their server sees your browser ask for those files.</p>
+    <p class="fine" id="lingo-model"></p>
+    <div class="row">
+      <button type="button" class="quiet" id="lingo-no">Don't send</button>
+      <button type="button" class="primary" id="lingo-yes">Send to Lingo Bridge</button>
+    </div>
+  </dialog>
 
   <dialog id="send-dialog" aria-labelledby="send-title">
     <h2 id="send-title">Send this to Odile?</h2>

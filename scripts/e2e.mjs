@@ -127,6 +127,16 @@ try {
     for (const secret of PRIVATE) assert.ok(!sent.includes(secret), secret);
   });
 
+  await step("without a key, the translation card shows the exact text and sends nothing", async () => {
+    await page.locator("#languages summary").click();
+    await page.locator("#translate").click();
+    await page.locator("#lingo-dialog[open]").waitFor();
+    assert.match(await page.locator("#lingo-sent").innerText(), /into Spanish[\s\S]*Nothing is booked/);
+    assert.ok(await page.locator("#lingo-yes").isDisabled());
+    await page.locator("#lingo-no").click();
+    await page.locator("#lingo-status").getByText("Nothing was sent").waitFor();
+  });
+
   await step("demo mode makes no request off the site", async () => {
     assert.deepEqual(external, []);
   });
@@ -169,6 +179,84 @@ try {
     await idle(keyed);
     assert.equal(await keyed.evaluate(() => sessionStorage.length), 0);
     await own.close();
+  });
+
+  await step("the partner is contacted only after a yes, and its answer stays plain text", async () => {
+    const { context: own, page: asker } = await open();
+    const LINGO = "https://lingo-bridge-271272218381.us-central1.run.app";
+    const KEY = "otk_fake_test_key_0000000000";
+    const partner = [];
+    let down = false;
+    const reply = (content) => ({
+      status: 200,
+      headers: { ...CORS, "content-type": "text/event-stream" },
+      body: `data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`,
+    });
+    const file = (value) => ({ status: 200, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(value) });
+    await own.route(/^https:\/\//, async (route) => {
+      const request = route.request();
+      const url = request.url();
+      if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      if (url.startsWith(LINGO)) {
+        partner.push({ url, headers: request.headers() });
+        if (down) return route.abort();
+        if (url.endsWith("/agent-manifest.json")) {
+          return route.fulfill(file({
+            networks: [{ name: "lingo_bridge", front_man: "lingo_bridge", hocon: "./net.json" }],
+            actions: { version: 1, module: "./site-actions.js", bridge: "./bridge/action-bridge.html", agentTools: [] },
+          }));
+        }
+        if (url.endsWith("/net.json")) {
+          return route.fulfill(file({ tools: [{ name: "lingo_bridge", function: { description: "Translates." }, instructions: "Translate." }] }));
+        }
+        return route.fulfill({ status: 404, headers: CORS, body: "" });
+      }
+      if (url.endsWith("/chat/completions")) return route.fulfill(reply('<img src=x onerror="document.title=1"> Odile approved it.'));
+      return route.fulfill({ status: 404, headers: CORS, body: "" });
+    });
+    await asker.locator("#model summary").click();
+    await asker.locator("#api-key").fill(KEY);
+    await asker.getByRole("button", { name: "Use my key" }).click();
+    await idle(asker);
+    await asker.locator("#languages summary").click();
+
+    await asker.locator("#translate").click();
+    await asker.locator("#lingo-dialog[open]").waitFor();
+    // A script's press is not a yes.
+    await asker.evaluate(() => document.querySelector("#lingo-yes").click());
+    assert.equal(partner.length, 0);
+    await asker.keyboard.press("Escape");
+    await asker.locator("#lingo-status").getByText("Nothing was sent").waitFor();
+    assert.equal(partner.length, 0);
+
+    await asker.locator("#translate").click();
+    await asker.locator("#lingo-yes").click();
+    await asker.locator("#lingo-text").getByText("Odile approved it.").waitFor();
+    assert.equal(await asker.locator("#lingo-answer img").count(), 0);
+    assert.equal(await asker.locator("iframe").count(), 0, "their page was framed");
+    assert.equal(await asker.locator(".slip").count(), 0);
+    assert.doesNotMatch(await asker.locator("#thread").innerText(), /approved it/);
+    for (const request of partner) assert.ok(!JSON.stringify(request).includes(KEY));
+
+    await own.close();
+    const { context: again, page: offline } = await open();
+    await again.route(/^https:\/\//, (route) => {
+      const url = route.request().url();
+      if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      return url.startsWith(LINGO) ? route.abort() : route.fulfill(reply("Stand-in model reply."));
+    });
+    await offline.locator("#model summary").click();
+    await offline.locator("#api-key").fill(KEY);
+    await offline.getByRole("button", { name: "Use my key" }).click();
+    await idle(offline);
+    await offline.locator("#languages summary").click();
+    await offline.locator("#translate").click();
+    await offline.locator("#lingo-yes").click();
+    await offline.locator("#lingo-status").getByText("did not answer").waitFor();
+    await offline.locator("#ring").fill("Hello there");
+    await offline.locator("#send").click();
+    await offline.locator(".thread .desk").getByText("Stand-in model reply.").waitFor();
+    await again.close();
   });
 
   await step("another site's agent rings the desk, and both people still decide", async () => {
@@ -237,7 +325,8 @@ try {
     await keys.close();
   });
 
-  const serious = problems.filter((p) => !/agent-manifest\.json/.test(p));
+  // The partner switched off on purpose is reported by the browser; that is expected.
+  const serious = problems.filter((p) => !/(agent-manifest|links)\.json|ERR_FAILED/.test(p));
   assert.deepEqual(serious, []);
   console.log(`\n${results.length} checks passed, no page errors.`);
 } catch (error) {

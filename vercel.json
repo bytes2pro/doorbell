@@ -6,7 +6,7 @@
   "framework": null,
   "headers": [
     {
-      "source": "/(agent-manifest.json|doorbell_desk.network.json|links.json|agent-mcp.json)",
+      "source": "/(agent-manifest.json|doorbell_desk.network.json|doorbell_languages.network.json|links.json|agent-mcp.json)",
       "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
     },
     {

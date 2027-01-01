@@ -39,7 +39,7 @@ export interface DeskRequest {
 export const LIMITS = { name: 60, contact: 120, message: 500, waiting: 5 } as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Control characters, and the marks that can reorder text on Odile's screen.
-const UNPRINTABLE = /[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
+export const UNPRINTABLE = /[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
 
 export interface Waiting {
   contact: string;

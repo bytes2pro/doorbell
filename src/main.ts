@@ -7,6 +7,8 @@ import { desk, STORAGE_KEY } from "./desk.ts";
 import { PROVIDERS, providerById, providerForKey } from "./providers.ts";
 import type { DeskRequest } from "./rules.ts";
 import { byId, element } from "./ui/dom.ts";
+import { mountLanguages } from "./ui/languages.ts";
+import type { PeerEngine } from "./languages.ts";
 import { createThread } from "./ui/thread.ts";
 import { mountWorkshop } from "./ui/workshop.ts";
 
@@ -15,9 +17,9 @@ interface PendingAction {
   arguments: Record<string, unknown>;
 }
 
-interface Engine {
+interface Engine extends PeerEngine {
   onActionConfirm: (items: PendingAction[]) => Promise<boolean>;
-  onConsent: () => Promise<string>;
+  onConsent: (info: { peerOrigin: string; requestText?: string }) => Promise<string>;
   loadTop(): Promise<unknown>;
   runTurn(text: string): Promise<{ text: string }>;
   resetHistory(): void;
@@ -172,6 +174,7 @@ async function confirmSend(items: PendingAction[]): Promise<boolean> {
 
 let engine: Engine | null = null;
 let busy = false;
+const languages = mountLanguages();
 
 function setBusy(value: boolean, note = ""): void {
   busy = value;
@@ -182,6 +185,7 @@ function setBusy(value: boolean, note = ""): void {
 
 async function connect(): Promise<void> {
   engine = null;
+  languages.use(null, null);
   setBusy(true, "Opening the desk...");
   const saved = savedKey();
   const provider = saved ? providerById(saved.provider) : null;
@@ -205,10 +209,11 @@ async function connect(): Promise<void> {
       modelOverride: saved?.model,
     }) as Engine;
     next.onActionConfirm = confirmSend;
-    // This desk calls no other site, so there is nothing to consent to.
-    next.onConsent = async () => "decline";
+    // The one partner call is the translation panel's. Every other contact is declined.
+    next.onConsent = (info) => languages.consent(info);
     await next.loadTop();
     engine = next;
+    languages.use(next, provider ? `${saved!.model} at ${provider.label}` : null);
     setBusy(false, "");
   } catch (error) {
     console.error(error);

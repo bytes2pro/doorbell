@@ -64,6 +64,7 @@ flowchart LR
 | --- | --- |
 | Agent network, three agents | [site/doorbell_desk.hocon](site/doorbell_desk.hocon) |
 | Manifest | [site/agent-manifest.json](site/agent-manifest.json) |
+| Second network, the one partner call | [site/doorbell_languages.hocon](site/doorbell_languages.hocon) |
 | What agents can do on this page | [src/actions.ts](src/actions.ts) |
 | What agents on other sites can do | [src/bridge/bridge-actions.ts](src/bridge/bridge-actions.ts) |
 | House rules, held in code | [src/rules.ts](src/rules.ts) |
@@ -104,26 +105,88 @@ Tests: [test/network.test.ts](test/network.test.ts) runs the built network on th
 runtime and searches every model request for the diary's private strings.
 [packages/gate/test](packages/gate/test) covers injection, reuse, expiry, edits and races.
 
-## Ring it from another agent
+## Call Doorbell from your site
 
-`pnpm build` also writes `dist-neighbour/`, a second website that stands for a visitor's own
-assistant, using the reference runtime's chat panel.
+Any Open Agentic Web page can ring the desk. Your visitor's browser loads Doorbell's published
+network and runs it on your visitor's model. Doorbell has no server that receives the call.
+
+1. In your network, list Doorbell as a tool of the agent that should ring:
+
+```hocon
+"tools": ["https://doorbell-front-desk.vercel.app/doorbell_desk"]
+```
+
+2. In your `agent-manifest.json`, allow the origin:
+
+```json
+"allowed_peers": ["https://doorbell-front-desk.vercel.app"]
+```
+
+3. If your page has a Content-Security-Policy, add that origin to `connect-src` (to read the
+   files) and `frame-src` (for free times and the window).
+
+Then ask in plain language. Leave out names and email addresses.
+
+| Ask | What comes back |
+| --- | --- |
+| "What times are free for a tuning on a Thursday morning?" | Free times, each with a `slot_id` |
+| "How much is a standard tuning?" | The public price list |
+| "Could someone tune my upright on a Thursday morning?" | A window on Doorbell's site, where your visitor types their name and email and presses Send |
+
+Your page's runtime asks your visitor before it contacts Doorbell. What your agents can reach:
+
+| Action | Effect | Arguments |
+| --- | --- | --- |
+| `get_house_rules` | read | none |
+| `get_price_list` | read | none |
+| `check_availability` | read | `day` (any, monday to friday), `part` (any, morning, afternoon) |
+| `send_request` | irreversible | `kind` (message, visit, quote), `message`, and `slot_id` for a visit |
+
+None of them approves, books or reads the diary. The owner decides later, and on this sample
+site the request waits in your visitor's own browser.
+
+### A working example
+
+[examples/neighbour](examples/neighbour) is a complete second website that does the three
+steps above. Run it against the live desk:
 
 ```shell
-pnpm serve                                             # terminal 1
-node scripts/serve.mjs dist-neighbour 4174 localhost   # terminal 2
+pnpm install
+DOORBELL_ORIGIN=https://doorbell-front-desk.vercel.app pnpm build
+node scripts/serve.mjs dist-neighbour 4174 localhost
 ```
 
 Open http://localhost:4174/ and ask: "Ask the piano workshop for a tuning on Thursday
-morning." You allow the contact, the desk's agents run in that page, free times are read in
-a hidden frame on the desk's origin, and a window on the desk opens for your name, email and
-Send. The request then appears in Odile's tray.
+morning." Without `DOORBELL_ORIGIN` it calls a local copy started with `pnpm serve`.
 
 ![The workshop's own window, opened by another site's agent](screenshots/4-window-for-another-sites-agent.png)
 
 The shared write is open to every origin (`callerOrigins: ["*"]`), which the agentify skill
 advises against. Here it only opens a window on the desk's own origin, and two people still
 have to act. Anyone may ring a doorbell.
+
+## The one site Doorbell calls
+
+**House rules in another language** asks [Lingo Bridge](https://lingo-bridge-271272218381.us-central1.run.app/),
+another entry in the same challenge, to translate the five public house rules.
+
+- **Off until you say yes.** A card shows who gets the text and every word of it. The text is
+  built in [src/languages.ts](src/languages.ts) from the rules and a fixed list of languages.
+  No model and no visitor can add to it. The owner's name is replaced by "the owner".
+- **What leaves.** Lingo Bridge's server sees your browser ask for its public files. Its
+  agents then run in your tab, on your model and key, so your model provider receives the
+  text. No name, email, conversation, diary entry or key goes to Lingo Bridge.
+- **Their answer is their words.** It is shown as plain text under their name. It never enters
+  the conversation, the desk's agents or the owner's tray, so it can't approve or book.
+- **Only their published agents.** Their page code is not loaded. If their agents ask to
+  contact a third site, the answer is no.
+- **If they are down,** the card says so and the desk works as before.
+- **It needs your own key.** The scripted demo model cannot translate, and the card says so.
+
+It is declared the way the spec says: [site/doorbell_languages.hocon](site/doorbell_languages.hocon)
+names Lingo Bridge in `tools`, and the manifest lists its origin in `allowed_peers`. The desk's
+own network calls no other site. Tests with a hostile stand-in partner are in
+[test/languages.test.ts](test/languages.test.ts).
 
 ## How the Open Agentic Web tools are used
 
@@ -152,7 +215,8 @@ kinds of requests with patterns. Use your own key to talk freely.
 - Sent only as the `Authorization` header to the provider you pick. A key whose prefix names
   a provider is only sent to that provider.
 - There is no server of ours. The page loads no third-party script, and its
-  Content-Security-Policy limits connections to the listed providers and your own computer.
+  Content-Security-Policy limits connections to the listed providers, Lingo Bridge and your own
+  computer. Your key is never sent to Lingo Bridge.
 - Never in a URL, prompt, tool argument, log or request to another site.
 
 ## Conformance
@@ -245,8 +309,8 @@ Result: PASS. The files and the page meet the Stage 1 criteria. The check skippe
 
 ```shell
 pnpm typecheck
-pnpm test          # build, then 36 tests: gate, desk, rules and the network on the runtime
-pnpm e2e           # 12 checks in headless Chrome. Set CHROME to a Chrome binary if needed
+pnpm test          # build, then 43 tests: gate, desk, rules, the network and the partner call on the runtime
+pnpm e2e           # 14 checks in headless Chrome. Set CHROME to a Chrome binary if needed
 pnpm screenshots
 ```
 
@@ -254,7 +318,8 @@ pnpm screenshots
 
 Any static host. Publish `dist/`. Other sites' browsers must be able to read the agent files,
 so send `Access-Control-Allow-Origin: *` on `agent-manifest.json`,
-`doorbell_desk.network.json`, `links.json`, `agent-mcp.json` and `.well-known/*`.
+`doorbell_desk.network.json`,
+`doorbell_languages.network.json`, `links.json`, `agent-mcp.json` and `.well-known/*`.
 [vercel.json](vercel.json) and [site/_headers](site/_headers) (Netlify, Cloudflare Pages)
 do that. GitHub Pages does it by default. Host at a domain root, and do not block framing of
 `bridge/`.
@@ -270,7 +335,9 @@ do that. GitHub Pages does it by default. Host at a domain root, and do not bloc
 - A browser automation tool that drives the mouse counts as a person.
 - The demo model is a script. No result here comes from a live model. Live-model checks:
   `[OWNER: provider, model, date, what was tried, what happened]`.
-- English only. Times are the browser's local time.
+- The desk speaks English only. Lingo Bridge can translate the house rules, not the
+  conversation. That translation has not been tried with a live model here.
+- Times are the browser's local time.
 - The Friday rule and the other rules are fixed in code.
 
 ## Reused open source

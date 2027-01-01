@@ -141,3 +141,14 @@ test("a follow-up turn keeps the request in mind", async () => {
   await run("The 11:30 please. I'm Sam Okafor, sam@example.com.");
   assert.equal(desk.tray().length, 1);
 });
+
+test("the sample questions that name nobody are answered without asking who is calling", async () => {
+  for (const [text, expected] of [
+    ["What times are free for a tuning on a Thursday morning?", /Thu/],
+    ["How much is a standard tuning?", /\$140/],
+  ] as const) {
+    const { asked, run } = await open(true);
+    assert.match(await run(text), expected, text);
+    assert.equal(asked.length, 0);
+  }
+});

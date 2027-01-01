@@ -26,6 +26,8 @@ run([tsc, "-p", "tsconfig.build.json"]);
 // The official build script of the agentify-website skill: it writes the network JSON,
 // the discovery files and the action bridge, and fails on anything it finds wrong.
 process.stdout.write(run([agentify, "dist/doorbell_desk.hocon", "--manifest", "dist/agent-manifest.json"]));
+// The second network, which holds the one partner call. The manifest is checked against the first.
+process.stdout.write(run([agentify, "dist/doorbell_languages.hocon"]));
 
 // The neighbour: a second site whose assistant rings this desk, to show the cross-site path.
 await cp(at("examples", "neighbour"), at("dist-neighbour"), { recursive: true });
