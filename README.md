@@ -178,8 +178,9 @@ another entry in the same challenge, to translate the five public house rules.
   text. No name, email, conversation, diary entry or key goes to Lingo Bridge.
 - **Their answer is their words.** It is shown as plain text under their name. It never enters
   the conversation, the desk's agents or the owner's tray, so it can't approve or book.
-- **Only their published agents.** Their page code is not loaded. If their agents ask to
-  contact a third site, the answer is no.
+- **Only their published agents.** Their page code is not loaded, and every tool but their
+  own agents is removed before they run: no URL tool, no server, no other network. At most
+  12 model calls, and they stop after 60 seconds.
 - **If they are down,** the card says so and the desk works as before.
 - **It needs your own key.** The scripted demo model cannot translate, and the card says so.
 
@@ -322,7 +323,7 @@ Result: PASS. The files and the page meet the Stage 1 criteria. The check skippe
 
 ```shell
 pnpm typecheck
-pnpm test          # build, then 43 tests: gate, desk, rules, the network and the partner call on the runtime
+pnpm test          # build, then 45 tests: gate, desk, rules, the network and the partner call on the runtime
 pnpm e2e           # 14 checks in headless Chrome. Set CHROME to a Chrome binary if needed
 pnpm screenshots
 ```
